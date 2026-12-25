@@ -1,6 +1,8 @@
 .top-bar{
   background-color: #E6534E;
-  color: blue;
+  color: gray;
   text-align: center;
 }
+.top-bar h1{
+  padding: 24px, 16px
 
