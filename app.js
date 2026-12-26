@@ -88,3 +88,32 @@ function updateCashDisplay() {
 }
 
 updateCashDisplay();
+
+const buyP1Btn = document.getElementById("buy-p1-btn");
+const buyP2Btn = document.getElementById("buy-p2-btn");
+
+function getPrice(playerText) {
+  const match = playerText.match(/Price (\d+) million/);
+  return match ? Number(match[1]) : 0;
+}
+
+function buyPlayer(playerNum) {
+  if (!currentPlayer) return;
+
+  const price = getPrice(currentPlayer);
+
+  if (playerNum === 1) {
+    if (p1Cash < price) return;
+    p1Cash -= price;
+  } else {
+    if (p2Cash < price) return;
+    p2Cash -= price;
+  }
+
+  updateCashDisplay();
+  currentPlayer = null;
+  display.textContent = "Sold! Draw the next player.";
+}
+
+buyP1Btn.addEventListener("click", () => buyPlayer(1));
+buyP2Btn.addEventListener("click", () => buyPlayer(2));
