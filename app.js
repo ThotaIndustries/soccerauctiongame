@@ -62,6 +62,13 @@ const display = document.getElementById("player-display");
 const drawBtn = document.getElementById("draw-btn");
 
 drawBtn.addEventListener("click", () => {
+  if (players.length === 0) {
+    display.textContent = "Pool empty — all players drawn!";
+    drawBtn.disabled = true;
+    return;
+  }
+
   const randomIndex = Math.floor(Math.random() * players.length);
-  display.textContent = players[randomIndex];
+  const [currentPlayer] = players.splice(randomIndex, 1);
+  display.textContent = currentPlayer;
 });
