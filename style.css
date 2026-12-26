@@ -6,4 +6,12 @@
 .top-bar h1{
   padding: 24px 16px;
 }
+.buttonstyle{
+  color: white;
+  text-align: center;
+  background-color: red;
+}
+.buttonstyle h4{
+  padding: 10px 6px;
+}
 
