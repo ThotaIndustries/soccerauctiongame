@@ -76,3 +76,15 @@ drawBtn.addEventListener("click", () => {
   currentPlayer = drawn;
   display.textContent = currentPlayer;
 });
+
+let p1Cash = 250
+let p2Cash = 250
+const p1CashEl = document.getElementById("p1-cash");
+const p2CashEl = document.getElementById("p2-cash");
+
+function updateCashDisplay() {
+  p1CashEl.textContent = `Player 1 Cash: $${p1Cash}M`;
+  p2CashEl.textContent = `Player 2 Cash: $${p2Cash}M`;
+}
+
+updateCashDisplay();
