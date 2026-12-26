@@ -58,6 +58,7 @@ const players = [
   "Gianluigi Donnarumma, Age 27, Price 18 million",
   "Unai Simón, Age 29, Price 14 million"
   ]
+const display = document.getElementById("player-display");
 const drawBtn = document.getElementById("draw-btn");
 
 drawBtn.addEventListener("click", () => {
