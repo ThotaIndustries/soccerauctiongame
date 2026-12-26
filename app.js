@@ -64,3 +64,4 @@ const drawBtn = document.getElementById("draw-btn");
 drawBtn.addEventListener("click", () => {
   const randomIndex = Math.floor(Math.random() * players.length);
   display.textContent = players[randomIndex];
+});
