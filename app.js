@@ -124,4 +124,6 @@ function buyPlayer(playerNum) {
   currentPlayer = null;
   display.textContent = "Sold! Draw the next player.";
 }
+buyP1Btn.addEventListener("click", () => buyPlayer(1));
+buyP2Btn.addEventListener("click", () => buyPlayer(2));
 
