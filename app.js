@@ -96,6 +96,10 @@ function getPrice(playerText) {
   const match = playerText.match(/Price (\d+) million/);
   return match ? Number(match[1]) : 0;
 }
+const p1TeamEl = document.getElementById("p1-team");
+const p2TeamEl = document.getElementById("p2-team");
+
+
 
 function buyPlayer(playerNum) {
   if (!currentPlayer) return;
@@ -105,21 +109,19 @@ function buyPlayer(playerNum) {
   if (playerNum === 1) {
     if (p1Cash < price) return;
     p1Cash -= price;
+    const li = document.createElement("li");
+    li.textContent = currentPlayer;
+    p1TeamEl.appendChild(li);
   } else {
     if (p2Cash < price) return;
     p2Cash -= price;
+    const li = document.createElement("li");
+    li.textContent = currentPlayer;
+    p2TeamEl.appendChild(li);
   }
-  const li = document.createElement("li");
-  li.textContent = currentPlayer;
-  p1TeamEl.appendChild(li); // use p2TeamEl for Player 2
 
   updateCashDisplay();
   currentPlayer = null;
   display.textContent = "Sold! Draw the next player.";
 }
 
-buyP1Btn.addEventListener("click", () => buyPlayer(1));
-buyP2Btn.addEventListener("click", () => buyPlayer(2));
-
-const p1TeamEl = document.getElementById("p1-team");
-const p2TeamEl = document.getElementById("p2-team");
