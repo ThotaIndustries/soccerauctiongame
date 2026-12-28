@@ -109,6 +109,9 @@ function buyPlayer(playerNum) {
     if (p2Cash < price) return;
     p2Cash -= price;
   }
+  const li = document.createElement("li");
+  li.textContent = currentPlayer;
+  p1TeamEl.appendChild(li); // use p2TeamEl for Player 2
 
   updateCashDisplay();
   currentPlayer = null;
@@ -117,3 +120,6 @@ function buyPlayer(playerNum) {
 
 buyP1Btn.addEventListener("click", () => buyPlayer(1));
 buyP2Btn.addEventListener("click", () => buyPlayer(2));
+
+const p1TeamEl = document.getElementById("p1-team");
+const p2TeamEl = document.getElementById("p2-team");
