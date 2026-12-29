@@ -19,5 +19,19 @@
 .playerstyle{
   text-align: center;
 }  
+.bidinfo{
+  text-align: center;
+  font-size: 32px
+}
+.bidinforight{
+  text-align: left;
+  padding: 16px 12px;
+}
+
+.bidinforight{
+  text-align: right;
+  padding: 16px 12px;
+}
+
   
 
