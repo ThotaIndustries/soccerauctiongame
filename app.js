@@ -1,5 +1,5 @@
-
 console.log("app loaded");
+
 const players = [
   "Lionel Messi, Age 39, Price 15 million",
   "Cristiano Ronaldo, Age 41, Price 15 million",
@@ -107,79 +107,113 @@ const players = [
   "Emiliano Martínez, Age 34, Price 15 million",
   "Mike Maignan, Age 31, Price 16 million",
   "Gregor Kobel, Age 29, Price 16 million"
-  ]
+];
+
 const display = document.getElementById("player-display");
 const drawBtn = document.getElementById("draw-btn");
 
-let currentPlayer = null;
+const bidDisplay = document.getElementById("bid-display");
+const bidP1Btn = document.getElementById("bid-p1-btn");
+const bidP2Btn = document.getElementById("bid-p2-btn");
 
-drawBtn.addEventListener("click", () => {
-  if (players.length === 0) {
-    display.textContent = "Pool empty — all players drawn!";
-    drawBtn.disabled = true;
-    currentPlayer = null;
-    return;
-  }
-
-  const randomIndex = Math.floor(Math.random() * players.length);
-  const [drawn] = players.splice(randomIndex, 1);
-  currentPlayer = drawn;
-  display.textContent = currentPlayer;
-});
-
-let p1Cash = 250
-let p2Cash = 250
+let p1Cash = 250;
+let p2Cash = 250;
 const p1CashEl = document.getElementById("p1-cash");
 const p2CashEl = document.getElementById("p2-cash");
+
+const buyP1Btn = document.getElementById("buy-p1-btn");
+const buyP2Btn = document.getElementById("buy-p2-btn");
+
+const p1TeamEl = document.getElementById("p1-team");
+const p2TeamEl = document.getElementById("p2-team");
+
+let currentPlayer = null;
+let currentBid = 0;
+let highestBidder = null; // 1 or 2
+
+function getPrice(playerText) {
+  const match = playerText.match(/Price (\d+) million/);
+  return match ? Number(match[1]) : 0;
+}
 
 function updateCashDisplay() {
   p1CashEl.textContent = `Player 1 Cash: $${p1Cash}M`;
   p2CashEl.textContent = `Player 2 Cash: $${p2Cash}M`;
 }
 
-updateCashDisplay();
-
-const buyP1Btn = document.getElementById("buy-p1-btn");
-const buyP2Btn = document.getElementById("buy-p2-btn");
-
-function getPrice(playerText) {
-  const match = playerText.match(/Price (\d+) million/);
-  return match ? Number(match[1]) : 0;
+function updateBidDisplay() {
+  if (!currentPlayer) {
+    bidDisplay.textContent = "Current Bid: $0M (No bidder)";
+    return;
+  }
+  const bidderText = highestBidder ? `Player ${highestBidder}` : "No bidder";
+  bidDisplay.textContent = `Current Bid: $${currentBid}M (${bidderText})`;
 }
-const p1TeamEl = document.getElementById("p1-team");
-const p2TeamEl = document.getElementById("p2-team");
 
+function placeBid(playerNum) {
+  if (!currentPlayer) return;
 
+  const nextBid = highestBidder === null ? currentBid : currentBid + 5;
+  const cash = playerNum === 1 ? p1Cash : p2Cash;
+  if (cash < nextBid) return;
+
+  currentBid = nextBid;
+  highestBidder = playerNum;
+  updateBidDisplay();
+}
 
 function buyPlayer(playerNum) {
   if (!currentPlayer) return;
 
-  const price = getPrice(currentPlayer);
-  let currentBid = 0;
-  let highestBidder = null; // 1 or 2
-
-  const bidDisplay = document.getElementById("bid-display");
-  const bidP1Btn = document.getElementById("bid-p1-btn");
-  const bidP2Btn = document.getElementById("bid-p2-btn");
+  const price = highestBidder === playerNum ? currentBid : getPrice(currentPlayer);
 
   if (playerNum === 1) {
     if (p1Cash < price) return;
     p1Cash -= price;
     const li = document.createElement("li");
-    li.textContent = currentPlayer;
+    li.textContent = `${currentPlayer} ($${price}M)`;
     p1TeamEl.appendChild(li);
   } else {
     if (p2Cash < price) return;
     p2Cash -= price;
     const li = document.createElement("li");
-    li.textContent = currentPlayer;
+    li.textContent = `${currentPlayer} ($${price}M)`;
     p2TeamEl.appendChild(li);
   }
 
   updateCashDisplay();
   currentPlayer = null;
+  currentBid = 0;
+  highestBidder = null;
   display.textContent = "Sold! Draw the next player.";
+  updateBidDisplay();
 }
+
+drawBtn.addEventListener("click", () => {
+  if (players.length === 0) {
+    display.textContent = "Pool empty — all players drawn!";
+    drawBtn.disabled = true;
+    currentPlayer = null;
+    currentBid = 0;
+    highestBidder = null;
+    updateBidDisplay();
+    return;
+  }
+
+  const randomIndex = Math.floor(Math.random() * players.length);
+  const [drawn] = players.splice(randomIndex, 1);
+  currentPlayer = drawn;
+  currentBid = getPrice(currentPlayer);
+  highestBidder = null;
+
+  display.textContent = currentPlayer;
+  updateBidDisplay();
+});
+
+bidP1Btn.addEventListener("click", () => placeBid(1));
+bidP2Btn.addEventListener("click", () => placeBid(2));
 buyP1Btn.addEventListener("click", () => buyPlayer(1));
 buyP2Btn.addEventListener("click", () => buyPlayer(2));
 
+updateCashDisplay();
+updateBidDisplay();
