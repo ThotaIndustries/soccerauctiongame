@@ -1,48 +1,70 @@
-.top-bar{
+.top-bar {
   background-color: #E6534E;
   color: white;
   text-align: center;
 }
-.top-bar h1{
+
+.top-bar h1 {
   padding: 24px 16px;
 }
-.buttonstyle{
+
+.cash-row {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.buttonstyle {
   color: white;
   text-align: center;
 }
-.buttonstyle h4{
+
+.buttonstyle h4 {
   padding: 15px 10px;
 }
-.buttonstyle button:hover{
-  background-color: blue
-}
-.playerstyle{
-  text-align: center;
-}  
-.bidinfo{
-  text-align: center;
-  font-size: 32px;
-  color: red;
-}
-.bidinforight{
-  text-align: right;
-  padding: 16px 12px;
-  background: linear-gradient(90deg, red, blue);
-}
-.bidinforight button:hover{
-  background-color: blue
+
+.buttonstyle button:hover:not(:disabled) {
+  background-color: blue;
+  color: white;
 }
 
-.bidinfoleft{
-  text-align: left;
+.playerstyle {
+  text-align: center;
+}
+
+.bidinfo {
+  text-align: center;
+  font-size: 32px;
+  color: #b91c1c;
+}
+
+.action-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.bidinfoleft,
+.bidinforight {
+  flex: 1;
   padding: 16px 12px;
-  background-color: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.15);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
-.bidinfoleft button:hover{
-  background-color: blue
+
+.bidinfoleft {
+  text-align: left;
+  background-color: #ffffff;
 }
 
-  
+.bidinforight {
+  text-align: right;
+  background: linear-gradient(90deg, #dc2626, #2563eb);
+  color: white;
+}
 
+.bidinfoleft button:hover:not(:disabled),
+.bidinforight button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+  color: white;
+}
