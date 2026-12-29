@@ -3,46 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UFA(Ultimate Football Auction)</title>
+  <title>UFA (Ultimate Football Auction)</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top-bar">
-  <h1>Auction Sim(Ultimate Football Auction)</h1>
-</header>
+  <header class="top-bar">
+    <h1>Auction Sim (Ultimate Football Auction)</h1>
+  </header>
 
+  <a href="index.html">
+    <button type="button">Go back?</button>
+  </a>
 
-<a href = "index.html">
-  <button type = "button">Go back?</button>
-</a>
-<h1>Game Mode: All Players</h1>
-<h4 id="p1-cash">Player 1 Cash: </h4> <h4 id="p2-cash">Player 2 Cash: </h4>
-<div class = "playerstyle">
-  <h2 id = "player-display">Click the button to display a player!</h5>
-</div>
-<div class = "buttonstyle">
-  <button id="draw-btn">Click to draw player</button>
-</div>
-<button type="button" id="buy-p1-btn">Buy for Player 1</button>
-<button type="button" id="buy-p2-btn">Buy for Player 2</button>
+  <h1>Game Mode: All Players</h1>
+  <p id="status-banner">Draft in progress — target 11 players per squad.</p>
 
-<h3>Player 1 Squad</h3>
-<ul id="p1-team"></ul>
+  <div class="cash-row">
+    <h4 id="p1-cash">Player 1 Cash: $250M</h4>
+    <h4 id="p2-cash">Player 2 Cash: $250M</h4>
+  </div>
 
-<h3>Player 2 Squad</h3>
-<ul id="p2-team"></ul>
+  <div class="playerstyle">
+    <h2 id="player-display">Click the button to display a player!</h2>
+  </div>
 
-<div class="bidinfo">  
-  <p id="bid-display">Current Bid: $0M (No bidder)</p>
-</div>
-<div class="bidinforight">
-  <button type="button" id="bid-p1-btn">Player 1 Bid +$5M</button>
-</div>
-<div class="bidinfoleft">
-  <button type="button" id="bid-p2-btn">Player 2 Bid +$5M</button>
-</div>
+  <div class="buttonstyle">
+    <button type="button" id="draw-btn">Click to draw player</button>
+    <button type="button" id="skip-btn" disabled>Pass / Skip</button>
+    <button type="button" id="reset-btn">Reset Auction</button>
+  </div>
 
+  <div class="bidinfo">
+    <p id="bid-display">Current Bid: $0M (No bidder)</p>
+  </div>
 
-<script src="app.js"></script>
+  <div class="action-row">
+    <div class="bidinfoleft">
+      <button type="button" id="bid-p1-btn">Player 1 Bid +$5M</button>
+      <button type="button" id="buy-p1-btn">Buy for Player 1</button>
+      <h3 id="p1-header">Player 1 Squad (0/11)</h3>
+      <ul id="p1-team"></ul>
+    </div>
+
+    <div class="bidinforight">
+      <button type="button" id="bid-p2-btn">Player 2 Bid +$5M</button>
+      <button type="button" id="buy-p2-btn">Buy for Player 2</button>
+      <h3 id="p2-header">Player 2 Squad (0/11)</h3>
+      <ul id="p2-team"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
