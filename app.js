@@ -105,6 +105,12 @@ function buyPlayer(playerNum) {
   if (!currentPlayer) return;
 
   const price = getPrice(currentPlayer);
+  let currentBid = 0;
+  let highestBidder = null; // 1 or 2
+
+  const bidDisplay = document.getElementById("bid-display");
+  const bidP1Btn = document.getElementById("bid-p1-btn");
+  const bidP2Btn = document.getElementById("bid-p2-btn");
 
   if (playerNum === 1) {
     if (p1Cash < price) return;
