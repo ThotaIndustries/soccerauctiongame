@@ -1,6 +1,9 @@
 console.log("app loaded");
 
-const players = [
+const MAX_SQUAD_SIZE = 11;
+const BID_INCREMENT = 5;
+
+const INITIAL_PLAYERS = [
   "Lionel Messi, Age 39, Price 15 million",
   "Cristiano Ronaldo, Age 41, Price 15 million",
   "Neymar Jr, Age 34, Price 10 million",
@@ -109,8 +112,13 @@ const players = [
   "Gregor Kobel, Age 29, Price 16 million"
 ];
 
+let pool = [...INITIAL_PLAYERS];
+
 const display = document.getElementById("player-display");
+const statusBanner = document.getElementById("status-banner");
 const drawBtn = document.getElementById("draw-btn");
+const skipBtn = document.getElementById("skip-btn");
+const resetBtn = document.getElementById("reset-btn");
 
 const bidDisplay = document.getElementById("bid-display");
 const bidP1Btn = document.getElementById("bid-p1-btn");
@@ -118,8 +126,13 @@ const bidP2Btn = document.getElementById("bid-p2-btn");
 
 let p1Cash = 250;
 let p2Cash = 250;
+let p1Count = 0;
+let p2Count = 0;
+
 const p1CashEl = document.getElementById("p1-cash");
 const p2CashEl = document.getElementById("p2-cash");
+const p1HeaderEl = document.getElementById("p1-header");
+const p2HeaderEl = document.getElementById("p2-header");
 
 const buyP1Btn = document.getElementById("buy-p1-btn");
 const buyP2Btn = document.getElementById("buy-p2-btn");
@@ -129,85 +142,127 @@ const p2TeamEl = document.getElementById("p2-team");
 
 let currentPlayer = null;
 let currentBid = 0;
-let highestBidder = null; // 1 or 2
+let highestBidder = null;
 
 function getPrice(playerText) {
   const match = playerText.match(/Price (\d+) million/);
   return match ? Number(match[1]) : 0;
 }
 
-function updateCashDisplay() {
-  p1CashEl.textContent = `Player 1 Cash: $${p1Cash}M`;
-  p2CashEl.textContent = `Player 2 Cash: $${p2Cash}M`;
+function isDraftComplete() {
+  return (p1Count >= MAX_SQUAD_SIZE && p2Count >= MAX_SQUAD_SIZE) || (pool.length === 0 && !currentPlayer);
 }
 
-function updateBidDisplay() {
+function updateUI() {
+  p1CashEl.textContent = `Player 1 Cash: $${p1Cash}M`;
+  p2CashEl.textContent = `Player 2 Cash: $${p2Cash}M`;
+  p1HeaderEl.textContent = `Player 1 Squad (${p1Count}/${MAX_SQUAD_SIZE})`;
+  p2HeaderEl.textContent = `Player 2 Squad (${p2Count}/${MAX_SQUAD_SIZE})`;
+
   if (!currentPlayer) {
     bidDisplay.textContent = "Current Bid: $0M (No bidder)";
-    return;
+  } else {
+    const bidderText = highestBidder ? `Player ${highestBidder}` : "No bidder";
+    bidDisplay.textContent = `Current Bid: $${currentBid}M (${bidderText})`;
   }
-  const bidderText = highestBidder ? `Player ${highestBidder}` : "No bidder";
-  bidDisplay.textContent = `Current Bid: $${currentBid}M (${bidderText})`;
+
+  const draftDone = isDraftComplete();
+  if (draftDone) {
+    statusBanner.textContent = "Draft Complete! Both squads are ready.";
+  } else {
+    statusBanner.textContent = `Draft in progress — ${pool.length} players left in pool.`;
+  }
+
+  const hasLot = Boolean(currentPlayer) && !draftDone;
+  drawBtn.disabled = Boolean(currentPlayer) || draftDone || pool.length === 0;
+  skipBtn.disabled = !hasLot;
+
+  const p1NextBid = highestBidder === null ? currentBid : currentBid + BID_INCREMENT;
+  const p2NextBid = highestBidder === null ? currentBid : currentBid + BID_INCREMENT;
+
+  bidP1Btn.disabled = !hasLot || p1Count >= MAX_SQUAD_SIZE || highestBidder === 1 || p1Cash < p1NextBid;
+  bidP2Btn.disabled = !hasLot || p2Count >= MAX_SQUAD_SIZE || highestBidder === 2 || p2Cash < p2NextBid;
+
+  const canBuyP1 = hasLot && p1Count < MAX_SQUAD_SIZE && p1Cash >= currentBid && (highestBidder === 1 || highestBidder === null);
+  const canBuyP2 = hasLot && p2Count < MAX_SQUAD_SIZE && p2Cash >= currentBid && (highestBidder === 2 || highestBidder === null);
+
+  buyP1Btn.disabled = !canBuyP1;
+  buyP2Btn.disabled = !canBuyP2;
+}
+
+function clearLot(message) {
+  currentPlayer = null;
+  currentBid = 0;
+  highestBidder = null;
+  display.textContent = message;
+  updateUI();
 }
 
 function placeBid(playerNum) {
-  if (!currentPlayer) return;
+  if (!currentPlayer || highestBidder === playerNum) return;
 
-  const nextBid = highestBidder === null ? currentBid : currentBid + 5;
+  const nextBid = highestBidder === null ? currentBid : currentBid + BID_INCREMENT;
   const cash = playerNum === 1 ? p1Cash : p2Cash;
   if (cash < nextBid) return;
 
   currentBid = nextBid;
   highestBidder = playerNum;
-  updateBidDisplay();
+  updateUI();
 }
 
 function buyPlayer(playerNum) {
   if (!currentPlayer) return;
+  if (highestBidder !== null && highestBidder !== playerNum) return;
 
-  const price = highestBidder === playerNum ? currentBid : getPrice(currentPlayer);
-
+  const price = currentBid;
   if (playerNum === 1) {
-    if (p1Cash < price) return;
+    if (p1Count >= MAX_SQUAD_SIZE || p1Cash < price) return;
     p1Cash -= price;
+    p1Count += 1;
     const li = document.createElement("li");
     li.textContent = `${currentPlayer} ($${price}M)`;
     p1TeamEl.appendChild(li);
   } else {
-    if (p2Cash < price) return;
+    if (p2Count >= MAX_SQUAD_SIZE || p2Cash < price) return;
     p2Cash -= price;
+    p2Count += 1;
     const li = document.createElement("li");
     li.textContent = `${currentPlayer} ($${price}M)`;
     p2TeamEl.appendChild(li);
   }
 
-  updateCashDisplay();
-  currentPlayer = null;
-  currentBid = 0;
-  highestBidder = null;
-  display.textContent = "Sold! Draw the next player.";
-  updateBidDisplay();
+  clearLot(`Sold to Player ${playerNum} for $${price}M! Draw the next player.`);
 }
 
 drawBtn.addEventListener("click", () => {
-  if (players.length === 0) {
-    display.textContent = "Pool empty — all players drawn!";
-    drawBtn.disabled = true;
-    currentPlayer = null;
-    currentBid = 0;
-    highestBidder = null;
-    updateBidDisplay();
+  if (isDraftComplete() || pool.length === 0) {
+    clearLot("Draft complete — no more draws.");
     return;
   }
 
-  const randomIndex = Math.floor(Math.random() * players.length);
-  const [drawn] = players.splice(randomIndex, 1);
+  const randomIndex = Math.floor(Math.random() * pool.length);
+  const [drawn] = pool.splice(randomIndex, 1);
   currentPlayer = drawn;
   currentBid = getPrice(currentPlayer);
   highestBidder = null;
-
   display.textContent = currentPlayer;
-  updateBidDisplay();
+  updateUI();
+});
+
+skipBtn.addEventListener("click", () => {
+  if (!currentPlayer) return;
+  clearLot("Player passed. Draw the next player.");
+});
+
+resetBtn.addEventListener("click", () => {
+  pool = [...INITIAL_PLAYERS];
+  p1Cash = 250;
+  p2Cash = 250;
+  p1Count = 0;
+  p2Count = 0;
+  p1TeamEl.innerHTML = "";
+  p2TeamEl.innerHTML = "";
+  clearLot("Auction reset! Click the button to display a player.");
 });
 
 bidP1Btn.addEventListener("click", () => placeBid(1));
@@ -215,5 +270,4 @@ bidP2Btn.addEventListener("click", () => placeBid(2));
 buyP1Btn.addEventListener("click", () => buyPlayer(1));
 buyP2Btn.addEventListener("click", () => buyPlayer(2));
 
-updateCashDisplay();
-updateBidDisplay();
+updateUI();
