@@ -25,7 +25,7 @@
   color: red;
 }
 .bidinforight{
-  text-align: left;
+  text-align: right;
   padding: 16px 12px;
   background: linear-gradient(90deg, red, blue);
 }
@@ -34,7 +34,7 @@
 }
 
 .bidinfoleft{
-  text-align: right;
+  text-align: left;
   padding: 16px 12px;
   background-color: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.15);
